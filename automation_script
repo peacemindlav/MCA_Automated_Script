@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# Usage: ./webapp_scan_advanced.sh <target>
+# Example: ./webapp_scan_advanced.sh example.com
+
+TARGET=$1
+
+if [ -z "$TARGET" ]; then
+  echo "Usage: $0 <target-domain-or-ip>"
+  exit 1
+fi
+
+echo "🔍 Starting advanced scan for $TARGET..."
+
+# 1. Nmap - Port scanning and service detection
+echo "📡 Running Nmap scan..."
+nmap -sS -sV -T4 -Pn $TARGET -oN nmap_scan.txt
+
+# 2. Nikto - Web server vulnerability scan
+echo "🛡️ Running Nikto scan..."
+nikto -h http://$TARGET -output nikto_scan.txt
+
+# 3. WhatWeb - Web technology fingerprinting
+echo "🔬 Running WhatWeb scan..."
+whatweb $TARGET > whatweb_scan.txt
+
+# 4. SSLScan - SSL/TLS configuration analysis
+echo "🔐 Running SSLScan..."
+sslscan $TARGET > sslscan.txt
+
+# 5. Gobuster - Directory brute-forcing
+echo "📁 Running Gobuster (common directories)..."
+gobuster dir -u http://$TARGET -w /usr/share/wordlists/dirb/common.txt -o gobuster.txt
+
+# 6. WPScan - WordPress vulnerability scan (if applicable)
+echo "📝 Running WPScan (WordPress only)..."
+wpscan --url http://$TARGET --no-update --enumerate vp,vt,u -o wpscan.txt
+
+# 7. Sublist3r - Subdomain enumeration
+echo "🌐 Running Sublist3r..."
+sublist3r -d $TARGET -o subdomains.txt
+
+echo "✅ All scans completed. Results saved in:"
+echo " - nmap_scan.txt"
+echo " - nikto_scan.txt"
+echo " - whatweb_scan.txt"
+echo " - sslscan.txt"
+echo " - gobuster.txt"
+echo " - wpscan.txt"
+echo " - subdomains.txt"
+
